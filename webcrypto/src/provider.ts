@@ -16,6 +16,15 @@ export class SecureTransferWebcryptoError extends Error {
   override readonly name = "SecureTransferWebcryptoError";
 }
 
+/* Read by @absolutejs/secure-transfer/health (0.3.6 or later): a record or
+ * capability that doesn't fit the protocol is "protocol"; a record that
+ * doesn't open stays a plain error, which that check words as tampered or
+ * corrupt ciphertext, or the wrong key. */
+const protocolError = (message: string) =>
+  Object.assign(new SecureTransferWebcryptoError(message), {
+    transferFailure: "protocol" as const,
+  });
+
 const validateContext = (context: SecureTransferRecordContext): void => {
   if (
     context.attachmentId.trim().length === 0 ||
@@ -34,9 +43,7 @@ const validateContext = (context: SecureTransferRecordContext): void => {
     context.recordIndex >= context.recordCount ||
     context.final !== (context.recordIndex === context.recordCount - 1)
   )
-    throw new SecureTransferWebcryptoError(
-      "Authenticated record context is invalid.",
-    );
+    throw protocolError("Authenticated record context is invalid.");
 };
 
 const validateCapability = (
@@ -48,7 +55,7 @@ const validateCapability = (
     capability.bytes.length !== CAPABILITY_BYTES ||
     capability.bytes[0] !== 1
   )
-    throw new SecureTransferWebcryptoError(
+    throw protocolError(
       "Transfer capability is invalid or belongs to another provider.",
     );
   return capability.bytes;
@@ -113,9 +120,7 @@ export const createSecureTransferWebcryptoProvider =
           ciphertext.length !== context.plaintextBytes + TAG_BYTES ||
           ciphertext.length > MAXIMUM_RECORD_PLAINTEXT_BYTES + TAG_BYTES
         )
-          throw new SecureTransferWebcryptoError(
-            "Encrypted record length is invalid.",
-          );
+          throw protocolError("Encrypted record length is invalid.");
         try {
           return new Uint8Array(
             await crypto.subtle.decrypt(
@@ -131,7 +136,8 @@ export const createSecureTransferWebcryptoProvider =
           );
         } catch (cause) {
           throw new SecureTransferWebcryptoError(
-            `Encrypted record authentication failed: ${String(cause)}`,
+            "Encrypted record authentication failed.",
+            { cause },
           );
         }
       },
@@ -140,7 +146,7 @@ export const createSecureTransferWebcryptoProvider =
         validateContext(context);
         const bytes = validateCapability(capability);
         if (plaintext.length !== context.plaintextBytes)
-          throw new SecureTransferWebcryptoError(
+          throw protocolError(
             "Plaintext record length does not match authenticated context.",
           );
         return new Uint8Array(

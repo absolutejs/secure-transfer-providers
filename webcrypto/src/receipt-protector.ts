@@ -16,22 +16,33 @@ export class SecureTransferReceiptProtectionError extends Error {
   override readonly name = "SecureTransferReceiptProtectionError";
 }
 
+/* Read by @absolutejs/secure-transfer/health (0.3.6 or later). */
+const hinted = (
+  message: string,
+  transferFailure: "configuration" | "protocol",
+) =>
+  Object.assign(new SecureTransferReceiptProtectionError(message), {
+    transferFailure,
+  });
+
 const ownedBuffer = (bytes: Uint8Array): ArrayBuffer =>
   Uint8Array.from(bytes).buffer;
 
 const requireReceiptId = (receiptId: string): void => {
   const length = new TextEncoder().encode(receiptId).length;
   if (length < 1 || length > 512)
-    throw new SecureTransferReceiptProtectionError(
+    throw hinted(
       "receiptId must contain between 1 and 512 UTF-8 bytes.",
+      "protocol",
     );
 };
 
 const rootKeyFor = async (key: CryptoKey | Uint8Array): Promise<CryptoKey> => {
   if (key instanceof Uint8Array) {
     if (key.length !== ROOT_KEY_BYTES)
-      throw new SecureTransferReceiptProtectionError(
+      throw hinted(
         "Receipt protection root key must contain exactly 32 bytes.",
+        "configuration",
       );
     return crypto.subtle.importKey("raw", ownedBuffer(key), "HKDF", false, [
       "deriveKey",
@@ -43,8 +54,9 @@ const rootKeyFor = async (key: CryptoKey | Uint8Array): Promise<CryptoKey> => {
     key.extractable ||
     !key.usages.includes("deriveKey")
   )
-    throw new SecureTransferReceiptProtectionError(
+    throw hinted(
       "Receipt protection CryptoKey must be a non-exportable HKDF deriveKey secret.",
+      "configuration",
     );
   return key;
 };
@@ -87,9 +99,7 @@ export const createSecureTransferWebcryptoReceiptProtector = async (
 ): Promise<SecureTransferReceiptProtector> => {
   const id = options.id ?? DEFAULT_ID;
   if (id.trim().length === 0)
-    throw new SecureTransferReceiptProtectionError(
-      "Receipt protector id must not be empty.",
-    );
+    throw hinted("Receipt protector id must not be empty.", "configuration");
   const rootKey = await rootKeyFor(
     options.key instanceof Uint8Array ? options.key.slice() : options.key,
   );
@@ -102,9 +112,7 @@ export const createSecureTransferWebcryptoReceiptProtector = async (
         protectedBytes.length <= 1 + NONCE_BYTES + TAG_BYTES ||
         protectedBytes[0] !== VERSION
       )
-        throw new SecureTransferReceiptProtectionError(
-          "Protected receipt framing is invalid.",
-        );
+        throw hinted("Protected receipt framing is invalid.", "protocol");
       const nonce = protectedBytes.slice(1, 1 + NONCE_BYTES);
       const ciphertext = protectedBytes.slice(1 + NONCE_BYTES);
       try {
@@ -122,16 +130,15 @@ export const createSecureTransferWebcryptoReceiptProtector = async (
         );
       } catch (cause) {
         throw new SecureTransferReceiptProtectionError(
-          `Protected receipt authentication failed: ${String(cause)}`,
+          "Protected receipt authentication failed.",
+          { cause },
         );
       }
     },
     protect: async ({ plaintext, receiptId }) => {
       requireReceiptId(receiptId);
       if (plaintext.length === 0)
-        throw new SecureTransferReceiptProtectionError(
-          "Receipt plaintext must not be empty.",
-        );
+        throw hinted("Receipt plaintext must not be empty.", "protocol");
       const nonce = crypto.getRandomValues(new Uint8Array(NONCE_BYTES));
       const ciphertext = new Uint8Array(
         await crypto.subtle.encrypt(

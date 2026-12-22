@@ -37,6 +37,17 @@ This is an experimental `0.x` release without an independent audit.
 Run `bun run certify:browser` from the repository root to repeat the real
 Chromium round-trip and context-substitution gate.
 
+## Health
+
+Errors carry what `@absolutejs/secure-transfer/health` (0.3.6 or later) needs:
+
+- a record, capability or receipt framing that doesn't fit the protocol is
+  `protocol`;
+- a receipt key or protector id that is wrong is `configuration`;
+- a record or receipt that fails authentication stays a plain error, which that
+  check words as tampered or corrupt ciphertext, or the wrong key. The
+  WebCrypto reason is kept as its `cause`.
+
 ## License
 
 Apache-2.0
