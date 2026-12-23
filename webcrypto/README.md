@@ -55,3 +55,7 @@ Apache-2.0
 ## Secure Transfer 0.4
 
 Use a shared transactional attachment ledger with live enrollment and conversation authorization. Keep the object and receipt namespace isolated per tenant. Restart unfinished 0.3 uploads under new IDs. Preserve protected completed receipts until expiry. Authenticate the current sender and epoch before activation. Only an authorized worker should run pending object cleanup.
+
+## Secure Transfer 0.5
+
+Set tenant and user quotas using the maximum ciphertext record size exposed by this provider. Review inventory before enabling the client and preserve the receipt keys during cutover.

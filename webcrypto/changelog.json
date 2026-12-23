@@ -6,6 +6,16 @@
 			"changes": [
 				{
 					"kind": "added",
+					"summary": "Support Secure Transfer 0.5 capacity reservations and writer recovery."
+				}
+			],
+			"date": "2026-12-22",
+			"version": "0.1.5"
+		},
+		{
+			"changes": [
+				{
+					"kind": "added",
 					"summary": "Verify compatibility with Secure Transfer 0.4 and its protected completion receipts."
 				}
 			],
