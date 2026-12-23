@@ -3,6 +3,9 @@ import { Type } from "typebox";
 
 export const manifest = defineManifest<Record<string, never>>()({
   contract: 2,
+  requires: {
+    peers: [{ name: "@absolutejs/secure-transfer", range: ">=0.1.1 <0.5.0" }],
+  },
   discovery: {
     audiences: ["app-developers", "security-teams"],
     intents: [

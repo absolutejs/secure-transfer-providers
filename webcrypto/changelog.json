@@ -5,6 +5,16 @@
 		{
 			"changes": [
 				{
+					"kind": "added",
+					"summary": "Verify compatibility with Secure Transfer 0.4 and its protected completion receipts."
+				}
+			],
+			"date": "2026-12-22",
+			"version": "0.1.4"
+		},
+		{
+			"changes": [
+				{
 					"kind": "fixed",
 					"summary": "check:package checked formatting by rewriting files (prettier --write); it now runs format:check, so an unformatted file fails the check instead of slipping into the release",
 					"symbols": [
