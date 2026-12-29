@@ -6,6 +6,16 @@
 			"changes": [
 				{
 					"kind": "added",
+					"summary": "Ship offline secure-transfer-webcrypto diagnostics through the ./diagnostics export for Doctor 0.147.0 and later."
+				}
+			],
+			"date": "2026-12-29",
+			"version": "0.1.6"
+		},
+		{
+			"changes": [
+				{
+					"kind": "added",
 					"summary": "Support Secure Transfer 0.5 capacity reservations and writer recovery."
 				}
 			],
